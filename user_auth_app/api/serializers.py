@@ -32,6 +32,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
         account = User(
             email=self.validated_data['email'],
             username=self.validated_data['email'],
+            first_name=self.validated_data['fullname'],
         )
         account.set_password(self.validated_data['password'])
         account.save()
