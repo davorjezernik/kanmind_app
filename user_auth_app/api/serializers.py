@@ -79,3 +79,12 @@ class EmailLoginSerializer(serializers.Serializer):
             raise serializers.ValidationError({'error': 'Invalid email or password'})
         data['user'] = user
         return data
+
+class UserMiniSerializer(serializers.ModelSerializer):
+    """Short user representation (id, email, fullname) for nesting in boards and tasks."""
+
+    fullname = serializers.CharField(source="first_name", read_only=True)
+
+    class Meta:
+        model = User
+        fields = ["id", "email", "fullname"]

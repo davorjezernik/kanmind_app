@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from user_auth_app.api.serializers import UserMiniSerializer
 from user_board.models import Board
 
 
@@ -25,3 +26,14 @@ class BoardSerializer(serializers.ModelSerializer):
 
     def get_tasks_high_prio_count(self, obj):
         return 0  # TODO: obj.tasks.filter(priority="high").count()
+
+class BoardDetailSerializer(serializers.ModelSerializer):
+    """Single board with nested members (and tasks, once the Task model exists)."""
+
+    owner_id = serializers.IntegerField(read_only=True)
+    members = UserMiniSerializer(many=True, read_only=True)
+    # tasks = TaskSerializer(many=True, read_only=True)  # later
+
+    class Meta:
+        model = Board
+        fields = ["id", "title", "owner_id", "members"]

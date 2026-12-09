@@ -3,9 +3,8 @@ from rest_framework import generics
 from rest_framework.authentication import SessionAuthentication, TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
 
-from user_board.api.serializers import BoardSerializer
+from user_board.api.serializers import BoardSerializer, BoardDetailSerializer
 from user_board.models import Board
-
 
 class BoardCreateView(generics.ListCreateAPIView):
     serializer_class = BoardSerializer
@@ -21,9 +20,8 @@ class BoardCreateView(generics.ListCreateAPIView):
         # The logged-in user becomes the owner
         serializer.save(owner=self.request.user)
 
-
 class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
-    serializer_class = BoardSerializer
+    serializer_class = BoardDetailSerializer
     authentication_classes = [TokenAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
 
