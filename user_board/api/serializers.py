@@ -1,6 +1,8 @@
 from rest_framework import serializers
 from user_auth_app.api.serializers import UserMiniSerializer
 from user_board.models import Board
+from django.contrib.auth.models import User
+
 
 
 class BoardSerializer(serializers.ModelSerializer):
@@ -37,3 +39,16 @@ class BoardDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Board
         fields = ["id", "title", "owner_id", "members"]
+
+class BoardUpdateSerializer(serializers.ModelSerializer):
+    """PATCH: accepts title + member IDs, returns owner_data + members_data."""
+
+    members = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(), many=True, write_only=True, required=False
+    )
+    owner_data = UserMiniSerializer(source="owner", read_only=True)
+    members_data = UserMiniSerializer(source="members", many=True, read_only=True)
+
+    class Meta:
+        model = Board
+        fields = ["id", "title", "members", "owner_data", "members_data"]

@@ -1,5 +1,4 @@
 from django.urls import path
-
 from user_board.api.views import BoardCreateView, BoardDetailView
 
 urlpatterns = [
