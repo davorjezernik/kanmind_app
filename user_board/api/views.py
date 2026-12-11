@@ -7,6 +7,13 @@ from user_board.api.serializers import (
     BoardSerializer, BoardDetailSerializer, BoardUpdateSerializer,
 )
 from user_board.models import Board
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
+from django.contrib.auth.models import User
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError
+from user_auth_app.api.serializers import UserMiniSerializer
 
 class BoardCreateView(generics.ListCreateAPIView):
     serializer_class = BoardSerializer
@@ -32,3 +39,26 @@ class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
         if self.request.method == "PATCH":
             return BoardUpdateSerializer
         return BoardDetailSerializer
+
+class EmailCheckView(APIView):
+    authentication_classes = [TokenAuthentication, SessionAuthentication]
+    permission_classes = [IsAuthenticated]                 # -> 401
+
+    def get(self, request):
+        email = request.query_params.get("email")
+        if not email:
+            return Response({"detail": "Email parameter is required."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            validate_email(email)
+        except ValidationError:
+            return Response({"detail": "Invalid email format."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        user = User.objects.filter(email__iexact=email).first()
+        if user is None:
+            return Response({"detail": "Email not found."},
+                            status=status.HTTP_404_NOT_FOUND)
+
+        return Response(UserMiniSerializer(user).data)
