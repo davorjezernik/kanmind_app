@@ -11,3 +11,7 @@ class IsBoardOwnerOrMember(BasePermission):
             return is_owner
         # GET / PATCH: the owner or any board member is allowed.
         return is_owner or obj.members.filter(pk=request.user.pk).exists()
+
+def is_board_member(board, user):
+    """True if the user is the board's owner or one of its members."""
+    return board.owner_id == user.id or board.members.filter(pk=user.pk).exists()

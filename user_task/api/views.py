@@ -4,6 +4,12 @@ from rest_framework.authentication import SessionAuthentication, TokenAuthentica
 from rest_framework.permissions import IsAuthenticated
 from user_task.api.serializers import TaskSerializer, TaskDetailSerializer, TaskUpdateSerializer
 from user_task.models import Task
+from django.shortcuts import get_object_or_404
+from rest_framework import status
+from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.response import Response
+from user_board.models import Board
+from user_board.api.permissions import is_board_member
 
 class TaskCreateView(generics.ListCreateAPIView):
     serializer_class = TaskSerializer
@@ -13,6 +19,22 @@ class TaskCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
             user = self.request.user
             return Task.objects.filter(Q(board__owner=user) | Q(board__members=user)).distinct()
+
+    def create(self, request, *args, **kwargs):
+        board = self.get_board(request.data.get("board"))      
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)               
+        task = serializer.save()
+        return Response(TaskDetailSerializer(task).data, status=status.HTTP_201_CREATED)
+
+    def get_board(self, board_id):
+        """Return the board, or raise 400 (bad id), 404 (not found) or 403 (not a member)."""
+        if not str(board_id).isdigit():
+            raise ValidationError({"board": "A valid board id is required."})
+        board = get_object_or_404(Board, pk=board_id)
+        if not is_board_member(board, self.request.user):
+            raise PermissionDenied("You must be a member of this board.")
+        return board
 
 class TaskDetailView(generics.ListAPIView ):
     authentication_classes = [TokenAuthentication, SessionAuthentication]
