@@ -5,7 +5,6 @@ from user_auth_app.api.serializers import UserMiniSerializer
 from user_board.api.permissions import is_board_member
 
 class TaskSerializer(serializers.ModelSerializer):
-    # Turn the incoming id into a User and store it on task.assignee / task.reviewer
     assignee_id = serializers.PrimaryKeyRelatedField(
         source="assignee", queryset=User.objects.all(), required=False, allow_null=True)
     reviewer_id = serializers.PrimaryKeyRelatedField(
@@ -38,7 +37,7 @@ class TaskDetailSerializer(serializers.ModelSerializer):
 
     def get_comments_count(self, obj):
         """Number of comments on the task."""
-        return 0  # TODO: obj.comments.count() once Comment exists
+        return obj.comments.count()
 
 class TaskUpdateSerializer(serializers.ModelSerializer):
     assignee_id = serializers.PrimaryKeyRelatedField(source="assignee", queryset=User.objects.all(), required=False, allow_null=True)

@@ -2,6 +2,7 @@ from rest_framework import serializers
 from user_auth_app.api.serializers import UserMiniSerializer
 from user_board.models import Board
 from django.contrib.auth.models import User
+from user_task.api.serializers import TaskSerializer
 
 
 class BoardSerializer(serializers.ModelSerializer):
@@ -25,15 +26,15 @@ class BoardSerializer(serializers.ModelSerializer):
 
     def get_ticket_count(self, obj):
         """Total number of tasks on the board."""
-        return 0  # TODO: obj.tasks.count() once Task exists
+        return obj.tasks.count()
 
     def get_tasks_to_do_count(self, obj):
         """Number of tasks with status "to-do"."""
-        return 0  # TODO: obj.tasks.filter(status="to-do").count()
+        return obj.tasks.filter(status="to-do").count()
 
     def get_tasks_high_prio_count(self, obj):
         """Number of tasks with priority "high"."""
-        return 0  # TODO: obj.tasks.filter(priority="high").count()
+        return obj.tasks.filter(priority="high").count()
 
 
 class BoardDetailSerializer(serializers.ModelSerializer):
@@ -41,11 +42,11 @@ class BoardDetailSerializer(serializers.ModelSerializer):
 
     owner_id = serializers.IntegerField(read_only=True)
     members = UserMiniSerializer(many=True, read_only=True)
-    # tasks = TaskSerializer(many=True, read_only=True)  # later
+    tasks = TaskSerializer(many=True, read_only=True) 
 
     class Meta:
         model = Board
-        fields = ["id", "title", "owner_id", "members"]
+        fields = ["id", "title", "owner_id", "members", "tasks"]
 
 
 class BoardUpdateSerializer(serializers.ModelSerializer):
