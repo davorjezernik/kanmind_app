@@ -2,7 +2,7 @@ from django.db.models import Q
 from rest_framework import generics
 from rest_framework.authentication import SessionAuthentication, TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
-from user_task.api.serializers import TaskSerializer, TaskDetailSerializer, TaskUpdateSerializer
+from user_task.api.serializers import TaskSerializer, TaskDetailSerializer, TaskUpdateSerializer, CommentSerializer
 from user_task.models import Task
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -67,3 +67,26 @@ class ReviewingView(generics.ListAPIView):
 
     def get_queryset(self):
         return Task.objects.filter(reviewer=self.request.user)
+
+class CommentView(generics.ListCreateAPIView):
+    serializer_class = CommentSerializer
+    authentication_classes = [TokenAuthentication, SessionAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return self.get_task().comments.all()
+
+    def create(self, request, *args, **kwargs):
+        # Check 404/403 before validating the body, so a non-member gets 403 even with empty content.
+        self.task = self.get_task()
+        return super().create(request, *args, **kwargs)
+
+    def perform_create(self, serializer):
+        serializer.save(task=self.task, author=self.request.user)
+
+    def get_task(self):
+        """Return the task from the URL, or raise 404 (not found) / 403 (not a member)."""
+        task = get_object_or_404(Task, pk=self.kwargs["pk"])
+        if not is_board_member(task.board, self.request.user):
+            raise PermissionDenied("You must be a member of this board.")
+        return task
