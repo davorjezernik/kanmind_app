@@ -12,7 +12,7 @@ class TaskSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Task
-        fields = ["board", "title", "description", "status", "priority",
+        fields = ["id", "board", "title", "description", "status", "priority",
                   "assignee_id", "reviewer_id", "due_date"]
 
     def validate(self, data):
