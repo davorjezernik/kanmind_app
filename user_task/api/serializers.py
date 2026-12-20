@@ -1,3 +1,5 @@
+"""Serializers for tasks and comments."""
+
 from rest_framework import serializers
 from user_task.models import Task, Comment
 from django.contrib.auth.models import User
@@ -5,6 +7,7 @@ from user_auth_app.api.serializers import UserMiniSerializer
 from user_board.api.permissions import is_board_member
 
 class TaskSerializer(serializers.ModelSerializer):
+    """Task create and list: assignee and reviewer are given as user IDs."""
     assignee_id = serializers.PrimaryKeyRelatedField(
         source="assignee", queryset=User.objects.all(), required=False, allow_null=True)
     reviewer_id = serializers.PrimaryKeyRelatedField(
@@ -26,6 +29,7 @@ class TaskSerializer(serializers.ModelSerializer):
         return data
 
 class TaskDetailSerializer(serializers.ModelSerializer):
+    """Task output with nested assignee and reviewer info and the comment count."""
     assignee = UserMiniSerializer(read_only=True)
     reviewer = UserMiniSerializer(read_only=True)
     comments_count = serializers.SerializerMethodField()
@@ -40,6 +44,7 @@ class TaskDetailSerializer(serializers.ModelSerializer):
         return obj.comments.count()
 
 class TaskUpdateSerializer(serializers.ModelSerializer):
+    """Task update (PATCH): assignee and reviewer are given as user IDs."""
     assignee_id = serializers.PrimaryKeyRelatedField(source="assignee", queryset=User.objects.all(), required=False, allow_null=True)
     reviewer_id = serializers.PrimaryKeyRelatedField(source="reviewer", queryset=User.objects.all(), required=False, allow_null=True)
     class Meta:
@@ -48,6 +53,8 @@ class TaskUpdateSerializer(serializers.ModelSerializer):
                       "assignee_id", "reviewer_id", "due_date"]
 
 class CommentSerializer(serializers.ModelSerializer):
+    """Comment input and output; only the content can be set by the client."""
+    """Full name of the author (stored in User.first_name)."""
     author = serializers.CharField(source="author.first_name", read_only=True)
     class Meta:
         model = Comment
