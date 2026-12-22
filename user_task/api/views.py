@@ -20,10 +20,10 @@ class TaskCreateView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-            """Return tasks from all boards the user owns or is a member of."""
-            user = self.request.user
-            """distinct() avoids duplicates when a board matches through several members"""
-            return Task.objects.filter(Q(board__owner=user) | Q(board__members=user)).distinct()
+        """Return tasks from all boards the user owns or is a member of."""
+        user = self.request.user
+        """distinct() avoids duplicates when a board matches through several members"""
+        return Task.objects.filter(Q(board__owner=user) | Q(board__members=user)).distinct()
 
     def create(self, request, *args, **kwargs):
         """Create the task and return it with nested assignee and reviewer info."""
@@ -31,7 +31,7 @@ class TaskCreateView(generics.ListCreateAPIView):
         board = self.get_board(request.data.get("board"))
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)               
-        task = serializer.save()
+        task = serializer.save(created_by=request.user)
         return Response(TaskDetailSerializer(task).data, status=status.HTTP_201_CREATED)
 
     def get_board(self, board_id):
@@ -43,11 +43,10 @@ class TaskCreateView(generics.ListCreateAPIView):
             raise PermissionDenied("You must be a member of this board.")
         return board
 
-class TaskDetailView(generics.ListAPIView):
+class TaskDetailView(generics.RetrieveUpdateDestroyAPIView):
     """Endpoint for a single task."""
     authentication_classes = [TokenAuthentication, SessionAuthentication]
     permission_classes = [IsAuthenticated]
-
     http_method_names = ["get", "patch", "delete"]
 
     queryset = Task.objects.all()
@@ -57,6 +56,20 @@ class TaskDetailView(generics.ListAPIView):
             if self.request.method == "PATCH":
                 return TaskUpdateSerializer
             return TaskDetailSerializer
+
+    def get_object(self):
+        """Return the task, or raise 404 (not found) or 403 (no access)."""
+        task = get_object_or_404(Task, pk=self.kwargs["pk"])
+        user = self.request.user
+
+        """DELETE: only the task creator or the board owner"""
+        if self.request.method == "DELETE":
+            if user != task.created_by and user != task.board.owner:
+                raise PermissionDenied("Only the creator or the board owner can delete this task.")
+        elif not is_board_member(task.board, user):
+            """GET / PATCH: any board member"""
+            raise PermissionDenied("You must be a member of this board.")
+        return task
 
 class AssignedToMeView(generics.ListAPIView):
     """Tasks where the logged-in user is the assignee."""
