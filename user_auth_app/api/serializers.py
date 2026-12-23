@@ -1,9 +1,10 @@
 """Serializers for user registration and email-based login."""
 
-from rest_framework import serializers
-from user_auth_app.models import UserProfile
-from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
+from django.contrib.auth.models import User
+from rest_framework import serializers
+
+from user_auth_app.models import UserProfile
 
 class UserProfileSerializer(serializers.ModelSerializer):
     """Serializes a UserProfile (only the linked user id)."""

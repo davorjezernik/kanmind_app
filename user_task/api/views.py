@@ -1,17 +1,19 @@
 """API views for tasks and comments."""
 
 from django.db.models import Q
-from rest_framework import generics
-from rest_framework.authentication import SessionAuthentication, TokenAuthentication
-from rest_framework.permissions import IsAuthenticated
-from user_task.api.serializers import TaskSerializer, TaskDetailSerializer, TaskUpdateSerializer, CommentSerializer
-from user_task.models import Task, Comment
 from django.shortcuts import get_object_or_404
-from rest_framework import status
+from rest_framework import generics, status
+from rest_framework.authentication import SessionAuthentication, TokenAuthentication
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from user_board.models import Board
+
 from user_board.api.permissions import is_board_member
+from user_board.models import Board
+from user_task.api.serializers import (
+    CommentSerializer, TaskDetailSerializer, TaskSerializer, TaskUpdateSerializer,
+)
+from user_task.models import Comment, Task
 
 class TaskCreateView(generics.ListCreateAPIView):
     """GET: list tasks from the user's boards. POST: create a task (board members only)."""

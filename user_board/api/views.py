@@ -1,21 +1,21 @@
 """API views for boards and the email check."""
 
+from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.db.models import Q
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.authentication import SessionAuthentication, TokenAuthentication
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from user_auth_app.api.serializers import UserMiniSerializer
 from user_board.api.permissions import IsBoardOwnerOrMember
 from user_board.api.serializers import (
-    BoardSerializer, BoardDetailSerializer, BoardUpdateSerializer,
+    BoardDetailSerializer, BoardSerializer, BoardUpdateSerializer,
 )
 from user_board.models import Board
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from django.contrib.auth.models import User
-from django.core.validators import validate_email
-from django.core.exceptions import ValidationError
-from user_auth_app.api.serializers import UserMiniSerializer
 
 
 class BoardCreateView(generics.ListCreateAPIView):

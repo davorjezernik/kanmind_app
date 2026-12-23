@@ -1,10 +1,11 @@
 """Serializers for tasks and comments."""
 
-from rest_framework import serializers
-from user_task.models import Task, Comment
 from django.contrib.auth.models import User
+from rest_framework import serializers
+
 from user_auth_app.api.serializers import UserMiniSerializer
 from user_board.api.permissions import is_board_member
+from user_task.models import Comment, Task
 
 class TaskSerializer(serializers.ModelSerializer):
     """Task create and list: assignee and reviewer are given as user IDs."""

@@ -1,9 +1,10 @@
 """Serializers for boards."""
 
+from django.contrib.auth.models import User
 from rest_framework import serializers
+
 from user_auth_app.api.serializers import UserMiniSerializer
 from user_board.models import Board
-from django.contrib.auth.models import User
 from user_task.api.serializers import TaskSerializer
 
 

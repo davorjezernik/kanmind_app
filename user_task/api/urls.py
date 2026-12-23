@@ -1,6 +1,6 @@
 """
 URL routes for tasks and comments.
-Included under /api/ in kanmind_backend/urls.py.
+Included under /api/ in core/urls.py.
 
 tasks/ - GET: list tasks from the user's boards, POST: create a task
 tasks/<pk>/ - single task
@@ -11,7 +11,11 @@ tasks/<task_id>/comments/<comment_id>/ - DELETE: remove a comment (author only)
 """
 
 from django.urls import path
-from user_task.api.views import TaskCreateView, TaskDetailView, AssignedToMeView, ReviewingView, CommentView, CommentDetailView
+
+from user_task.api.views import (
+    AssignedToMeView, CommentDetailView, CommentView,
+    ReviewingView, TaskCreateView, TaskDetailView,
+)
 
 urlpatterns = [
     path("tasks/", TaskCreateView.as_view(), name="task-create"),
