@@ -46,12 +46,35 @@ class TaskDetailSerializer(serializers.ModelSerializer):
 
 class TaskUpdateSerializer(serializers.ModelSerializer):
     """Task update (PATCH): assignee and reviewer are given as user IDs."""
-    assignee_id = serializers.PrimaryKeyRelatedField(source="assignee", queryset=User.objects.all(), required=False, allow_null=True)
-    reviewer_id = serializers.PrimaryKeyRelatedField(source="reviewer", queryset=User.objects.all(), required=False, allow_null=True)
+    assignee_id = serializers.PrimaryKeyRelatedField(
+        source="assignee", queryset=User.objects.all(), required=False, allow_null=True)
+    reviewer_id = serializers.PrimaryKeyRelatedField(
+        source="reviewer", queryset=User.objects.all(), required=False, allow_null=True)
+
     class Meta:
-            model = Task
-            fields = ["board", "title", "description", "status", "priority", 
-                      "assignee_id", "reviewer_id", "due_date"]
+        model = Task
+        fields = ["title", "description", "status", "priority",
+                  "assignee_id", "reviewer_id", "due_date"]
+
+    def validate(self, data):
+        """The board can't be changed; assignee and reviewer must be board members."""
+        board_id = self.initial_data.get("board", self.instance.board_id)
+        if str(board_id) != str(self.instance.board_id):
+            raise serializers.ValidationError({"board": "The board of a task can't be changed."})
+        board = self.instance.board
+        for field in ("assignee", "reviewer"):
+            user = data.get(field)
+            if user and not is_board_member(board, user):
+                raise serializers.ValidationError(
+                    {f"{field}_id": "User must be a member of the board."})
+        return data
+
+    def to_representation(self, instance):
+        """Return the task like the spec: nested users, no board and no comments_count."""
+        data = TaskDetailSerializer(instance).data
+        data.pop("board")
+        data.pop("comments_count")
+        return data
 
 class CommentSerializer(serializers.ModelSerializer):
     """Comment input and output; only the content can be set by the client."""

@@ -7,7 +7,7 @@ from django.db import models
 class Task(models.Model):
     """A task on a board, optionally with an assignee and a reviewer."""
     title = models.CharField(max_length=255)
-    description = models.CharField(max_length=255)
+    description = models.CharField(max_length=255, blank=True)
     """Deleting the board also deletes all of its tasks."""
     board = models.ForeignKey("user_board.Board", on_delete=models.CASCADE, related_name="tasks")
     status = models.CharField(max_length=20, choices=[("to-do","To do"),("in-progress","In progress"),("review","Review"),("done","Done")], default="to-do")

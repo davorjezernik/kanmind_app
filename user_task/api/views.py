@@ -97,8 +97,8 @@ class CommentView(TaskFromUrlMixin, generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        """Return all comments of the task."""
-        return self.get_task().comments.all()
+        """Return all comments of the task, oldest first."""
+        return self.get_task().comments.order_by("created_at")
 
     def create(self, request, *args, **kwargs):
         """Check the task and board access before the comment is validated."""

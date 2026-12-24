@@ -5,7 +5,7 @@ from rest_framework import serializers
 
 from user_auth_app.api.serializers import UserMiniSerializer
 from user_board.models import Board
-from user_task.api.serializers import TaskSerializer
+from user_task.api.serializers import TaskDetailSerializer
 
 
 class BoardSerializer(serializers.ModelSerializer):
@@ -39,11 +39,18 @@ class BoardSerializer(serializers.ModelSerializer):
         return obj.tasks.filter(priority="high").count()
 
 
+class BoardTaskSerializer(TaskDetailSerializer):
+    """Task inside a board detail: like TaskDetailSerializer, without the board id."""
+    class Meta(TaskDetailSerializer.Meta):
+        fields = ["id", "title", "description", "status", "priority",
+                  "assignee", "reviewer", "due_date", "comments_count"]
+
+
 class BoardDetailSerializer(serializers.ModelSerializer):
     """Single board with nested members and tasks."""
     owner_id = serializers.IntegerField(read_only=True)
     members = UserMiniSerializer(many=True, read_only=True)
-    tasks = TaskSerializer(many=True, read_only=True) 
+    tasks = BoardTaskSerializer(many=True, read_only=True)
 
     class Meta:
         model = Board
