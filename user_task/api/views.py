@@ -10,6 +10,7 @@ from rest_framework.response import Response
 
 from user_board.api.permissions import is_board_member
 from user_board.models import Board
+from user_task.api.permissions import IsCommentAuthor, IsTaskBoardMember
 from user_task.api.serializers import (
     CommentSerializer, TaskDetailSerializer, TaskSerializer, TaskUpdateSerializer,
 )
@@ -30,9 +31,9 @@ class TaskCreateView(generics.ListCreateAPIView):
     def create(self, request, *args, **kwargs):
         """Create the task and return it with nested assignee and reviewer info."""
         """Check the board first, so a missing board gives 404 and a foreign board 403"""
-        board = self.get_board(request.data.get("board"))
+        self.get_board(request.data.get("board"))
         serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)               
+        serializer.is_valid(raise_exception=True)
         task = serializer.save(created_by=request.user)
         return Response(TaskDetailSerializer(task).data, status=status.HTTP_201_CREATED)
 
@@ -46,32 +47,18 @@ class TaskCreateView(generics.ListCreateAPIView):
         return board
 
 class TaskDetailView(generics.RetrieveUpdateDestroyAPIView):
-    """Endpoint for a single task."""
+    """GET / PATCH: board members. DELETE: the task creator or the board owner."""
     authentication_classes = [TokenAuthentication, SessionAuthentication]
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsTaskBoardMember]
     http_method_names = ["get", "patch", "delete"]
 
     queryset = Task.objects.all()
 
     def get_serializer_class(self):
-            """Use the update serializer for PATCH, the detail serializer otherwise."""
-            if self.request.method == "PATCH":
-                return TaskUpdateSerializer
-            return TaskDetailSerializer
-
-    def get_object(self):
-        """Return the task, or raise 404 (not found) or 403 (no access)."""
-        task = get_object_or_404(Task, pk=self.kwargs["pk"])
-        user = self.request.user
-
-        """DELETE: only the task creator or the board owner"""
-        if self.request.method == "DELETE":
-            if user != task.created_by and user != task.board.owner:
-                raise PermissionDenied("Only the creator or the board owner can delete this task.")
-        elif not is_board_member(task.board, user):
-            """GET / PATCH: any board member"""
-            raise PermissionDenied("You must be a member of this board.")
-        return task
+        """Use the update serializer for PATCH, the detail serializer otherwise."""
+        if self.request.method == "PATCH":
+            return TaskUpdateSerializer
+        return TaskDetailSerializer
 
 class AssignedToMeView(generics.ListAPIView):
     """Tasks where the logged-in user is the assignee."""
@@ -125,14 +112,14 @@ class CommentView(TaskFromUrlMixin, generics.ListCreateAPIView):
 class CommentDetailView(TaskFromUrlMixin, generics.DestroyAPIView):
     """DELETE: remove a comment (author only)."""
     authentication_classes = [TokenAuthentication, SessionAuthentication]
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsCommentAuthor]
 
     http_method_names = ["delete"]
 
     def get_object(self):
-        """Return the comment, or raise 404 (not found) or 403 (not the author)."""
+        """Return the comment, or raise 404 (not found) or 403 (not a member / not the author)."""
         task = self.get_task()
         comment = get_object_or_404(Comment, pk=self.kwargs["comment_id"], task=task)
-        if comment.author != self.request.user:
-            raise PermissionDenied("Only the author can delete this comment.")
+        """get_object() is overridden, so the object permissions must be checked here"""
+        self.check_object_permissions(self.request, comment)
         return comment

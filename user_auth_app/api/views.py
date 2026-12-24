@@ -1,23 +1,12 @@
 """API views for user registration and login."""
 
-from rest_framework import generics, status
+from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from user_auth_app.models import UserProfile
-from .serializers import EmailLoginSerializer, RegistrationSerializer, UserProfileSerializer
-
-class UserProfileList(generics.ListCreateAPIView):
-    """List all user profiles or create a new one (not linked to a URL yet)."""
-    queryset = UserProfile.objects.all()
-    serializer_class = UserProfileSerializer
-
-class UserProfileDetail(generics.RetrieveUpdateDestroyAPIView):
-    """Get, update or delete a single user profile (not linked to a URL yet)."""
-    queryset = UserProfile.objects.all()
-    serializer_class = UserProfileSerializer
+from .serializers import EmailLoginSerializer, RegistrationSerializer
 
 class RegistrationView(APIView):
     """

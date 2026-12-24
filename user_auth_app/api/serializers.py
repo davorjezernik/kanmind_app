@@ -4,14 +4,6 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from rest_framework import serializers
 
-from user_auth_app.models import UserProfile
-
-class UserProfileSerializer(serializers.ModelSerializer):
-    """Serializes a UserProfile (only the linked user id)."""
-    class Meta:
-        model = UserProfile
-        fields = ['user']
-
 class RegistrationSerializer(serializers.ModelSerializer):
     """
     Validates registration data and creates a new User.
