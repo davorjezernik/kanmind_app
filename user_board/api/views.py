@@ -5,7 +5,9 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db.models import Q
 from rest_framework import generics, status
-from rest_framework.authentication import SessionAuthentication, TokenAuthentication
+from rest_framework.authentication import (
+    SessionAuthentication, TokenAuthentication,
+)
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -27,7 +29,10 @@ class BoardCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         """Return only boards the user owns or is a member of."""
         user = self.request.user
-        """distinct() avoids duplicates when a board matches through several members"""
+        """
+        distinct() avoids duplicates when a board matches through several
+        members
+        """
         return Board.objects.filter(Q(owner=user) | Q(members=user)).distinct()
 
     def perform_create(self, serializer):
@@ -48,7 +53,10 @@ class BoardDetailView(generics.RetrieveUpdateDestroyAPIView):
     http_method_names = ["get", "patch", "delete"]
 
     def get_serializer_class(self):
-        """Use a separate serializer for PATCH, which has its own input/output format."""
+        """
+        Use a separate serializer for PATCH, which has its own input/output
+        format.
+        """
         if self.request.method == "PATCH":
             return BoardUpdateSerializer
         return BoardDetailSerializer

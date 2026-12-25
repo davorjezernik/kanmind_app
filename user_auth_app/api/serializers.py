@@ -4,6 +4,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 from rest_framework import serializers
 
+
 class RegistrationSerializer(serializers.ModelSerializer):
     """
     Validates registration data and creates a new User.
@@ -34,7 +35,8 @@ class RegistrationSerializer(serializers.ModelSerializer):
     def validate(self, data):
         """Check that password and repeated_password are the same."""
         if data['password'] != data['repeated_password']:
-            raise serializers.ValidationError({'error': 'passwords dont match'})
+            raise serializers.ValidationError(
+                {'error': 'passwords dont match'})
         return data
 
     def save(self):
@@ -44,10 +46,13 @@ class RegistrationSerializer(serializers.ModelSerializer):
             username=self.validated_data['email'],
             first_name=self.validated_data['fullname'],
         )
-        """set_password() hashes the password, so it is never stored as plain text"""
+        """
+        set_password() hashes the password, so it is never stored as plain text
+        """
         account.set_password(self.validated_data['password'])
         account.save()
         return account
+
 
 class EmailLoginSerializer(serializers.Serializer):
     """
@@ -59,16 +64,26 @@ class EmailLoginSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
 
     def validate(self, data):
-        """Authenticate the user; raise an error if email or password is wrong."""
-        """authenticate() checks against the username field, which we set to the email at registration"""
+        """
+        Authenticate the user; raise an error if email or password is wrong.
+        """
+        """
+        authenticate() checks against the username field, which we set to the
+        email at registration
+        """
         user = authenticate(username=data['email'], password=data['password'])
         if not user:
-            raise serializers.ValidationError({'error': 'Invalid email or password'})
+            raise serializers.ValidationError(
+                {'error': 'Invalid email or password'})
         data['user'] = user
         return data
 
+
 class UserMiniSerializer(serializers.ModelSerializer):
-    """Short user representation (id, email, fullname) for nesting in boards and tasks."""
+    """
+    Short user representation (id, email, fullname) for nesting in boards and
+    tasks.
+    """
     fullname = serializers.CharField(source="first_name", read_only=True)
 
     class Meta:

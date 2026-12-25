@@ -5,7 +5,9 @@ from django.db import models
 
 
 class Board(models.Model):
-    """A Kanban board owned by one user and shared with any number of members."""
+    """
+    A Kanban board owned by one user and shared with any number of members.
+    """
     title = models.CharField(max_length=255)
     """Deleting the owner also deletes all of their boards."""
     owner = models.ForeignKey(

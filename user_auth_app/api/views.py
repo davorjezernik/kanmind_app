@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 
 from .serializers import EmailLoginSerializer, RegistrationSerializer
 
+
 class RegistrationView(APIView):
     """
     POST /api/registration/
@@ -21,31 +22,38 @@ class RegistrationView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        """Validate the data, create the user and return the token and user info."""
+        """
+        Validate the data, create the user and return the token and user info.
+        """
         serializer = RegistrationSerializer(data=request.data)
 
-        data={}
+        data = {}
 
         if serializer.is_valid():
             saved_account = serializer.save()
-            """Create a token so the user is logged in right after registering"""
+            """
+            Create a token so the user is logged in right after registering
+            """
             token, created = Token.objects.get_or_create(user=saved_account)
-            data={
+            data = {
                 'token': token.key,
                 'fullname': saved_account.first_name,
                 'email': saved_account.email,
                 'user_id': saved_account.id
             }
         else:
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         return Response(data, status=status.HTTP_201_CREATED)
+
 
 class CustomLoginView(APIView):
     """
     POST /api/login/
     Logs a user in with email and password and returns their auth token.
-    Custom view because DRF's obtain_auth_token expects a username, not an email.
+    Custom view because DRF's obtain_auth_token expects a username,
+    not an email.
     Public endpoint: no token is needed to log in.
     Responses:
         200: token, fullname, email, user_id
@@ -57,20 +65,25 @@ class CustomLoginView(APIView):
         """Check the login data and return the token and user info."""
         serializer = EmailLoginSerializer(data=request.data)
 
-        data={}
+        data = {}
 
         if serializer.is_valid():
-            """The serializer puts the authenticated user into validated_data"""
+            """
+            The serializer puts the authenticated user into validated_data
+            """
             user = serializer.validated_data['user']
-            """Reuse the user's existing token, or create one on the first login"""
+            """
+            Reuse the user's existing token, or create one on the first login
+            """
             token, created = Token.objects.get_or_create(user=user)
-            data={
+            data = {
                 'token': token.key,
                 'fullname': user.first_name,
                 'email': user.email,
                 'user_id': user.id
             }
         else:
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         return Response(data, status=status.HTTP_200_OK)

@@ -9,7 +9,9 @@ from user_task.api.serializers import TaskDetailSerializer
 
 
 class BoardSerializer(serializers.ModelSerializer):
-    """Board list/create: accepts title + member IDs, returns summary counts."""
+    """
+    Board list/create: accepts title + member IDs, returns summary counts.
+    """
     member_count = serializers.SerializerMethodField()
     ticket_count = serializers.SerializerMethodField()
     tasks_to_do_count = serializers.SerializerMethodField()
@@ -19,7 +21,10 @@ class BoardSerializer(serializers.ModelSerializer):
         model = Board
         fields = ["id", "title", "members", "member_count", "ticket_count",
                   "tasks_to_do_count", "tasks_high_prio_count", "owner_id"]
-        """Member IDs are only sent on create; responses show member_count instead."""
+        """
+        Member IDs are only sent on create; responses show member_count
+        instead.
+        """
         extra_kwargs = {"members": {"write_only": True}}
 
     def get_member_count(self, obj):
@@ -40,7 +45,10 @@ class BoardSerializer(serializers.ModelSerializer):
 
 
 class BoardTaskSerializer(TaskDetailSerializer):
-    """Task inside a board detail: like TaskDetailSerializer, without the board id."""
+    """
+    Task inside a board detail: like TaskDetailSerializer, without the board
+    id.
+    """
     class Meta(TaskDetailSerializer.Meta):
         fields = ["id", "title", "description", "status", "priority",
                   "assignee", "reviewer", "due_date", "comments_count"]
@@ -65,7 +73,9 @@ class BoardUpdateSerializer(serializers.ModelSerializer):
     )
     """Output: full user info for the owner and the (updated) members."""
     owner_data = UserMiniSerializer(source="owner", read_only=True)
-    members_data = UserMiniSerializer(source="members", many=True, read_only=True)
+    members_data = UserMiniSerializer(
+        source="members", many=True, read_only=True
+    )
 
     class Meta:
         model = Board
